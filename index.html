@@ -1,0 +1,1669 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HAIR LOUNGE Ottobrunn – Terminbuchung & Verwaltung</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
+                        serif: ['Georgia', '"Times New Roman"', '"Noto Serif"', 'Times', 'serif'],
+                    },
+                    colors: {
+                        salon: {
+                            bg: '#FAF9F6',
+                            surface: '#FFFFFF',
+                            ink: '#1F1F1F',
+                            muted: '#6E6B65',
+                            border: '#E8E4DC',
+                            gold: '#B59A6B',
+                            'gold-dark': '#9A8053',
+                            'gold-light': '#F6F1E7',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html { scroll-behavior: smooth; }
+        body {
+            background-color: #FAF9F6;
+            color: #1F1F1F;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        .card-elevated {
+            box-shadow: 0 4px 24px rgba(31, 31, 31, 0.045);
+        }
+        .service-item.selected {
+            border-color: #B59A6B;
+            background-color: #F6F1E7;
+        }
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade {
+            animation: fadeSlideUp 0.28s ease-out forwards;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-salon-gold/20 selection:text-salon-ink">
+
+    <!-- Globale Benachrichtigungen (Toast) -->
+    <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ========================================== -->
+    <!-- HEADER -->
+    <!-- ========================================== -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-salon-border sticky top-0 z-40">
+        <div class="bg-salon-ink text-white/90 text-[11px] sm:text-xs">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 py-1.5 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-0.5">
+                    <span>📍 Rosenheimer Landstraße 27, 85521 Ottobrunn</span>
+                    <a href="tel:08966594004" class="hover:text-salon-gold transition-colors">📞 089 / 665 940 04</a>
+                </div>
+                <div class="flex items-center gap-4">
+                    <span>🕒 Mo–Fr: 08:00–18:00 Uhr</span>
+                    <a href="https://www.instagram.com/hairlounge_ottobrunn/" target="_blank" rel="noopener" class="hidden sm:inline text-salon-gold hover:underline">@hairlounge_ottobrunn</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hauptnavigation (Admin-Button versteckt, Zugang per 3x Klick auf HL-Logo) -->
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div id="hl-logo" onclick="handleLogoClick()" title="HAIR LOUNGE Ottobrunn"
+                    class="w-10 h-10 rounded-full border border-salon-gold/60 bg-salon-gold-light flex items-center justify-center shrink-0 cursor-pointer select-none transition-transform active:scale-95">
+                    <span class="font-serif font-bold text-salon-ink text-sm tracking-wider">HL</span>
+                </div>
+                <div class="truncate">
+                    <h1 class="font-serif text-lg sm:text-2xl font-semibold tracking-wide text-salon-ink leading-tight truncate">
+                        HAIR LOUNGE <span class="text-salon-gold font-normal">Ottobrunn</span>
+                    </h1>
+                    <p class="text-[11px] text-salon-muted hidden sm:block">Ihr Friseursalon für Schnitt, Farbe & exklusive Pflege</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================== -->
+    <!-- HAUPTINHALT -->
+    <!-- ========================================== -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10">
+
+        <!-- ====================================== -->
+        <!-- ANSICHT 1: KUNDENANSICHT (Termin buchen) -->
+        <!-- ====================================== -->
+        <section id="view-customer" class="animate-fade space-y-8">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-salon-border pb-6">
+                <div>
+                    <p class="text-xs uppercase tracking-[0.2em] text-salon-gold font-semibold mb-1.5">Online-Terminvereinbarung</p>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-salon-ink">Willkommen in Ihrer Hair Lounge</h2>
+                    <p class="text-sm text-salon-muted mt-1.5">Wählen Sie eine oder mehrere Leistungen aus. Unser System prüft freie Termine in Echtzeit.</p>
+                </div>
+                <div class="inline-flex items-center gap-2 text-xs text-salon-ink bg-white px-3.5 py-2 rounded-xl border border-salon-border shrink-0">
+                    <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                    <span>Sofortige Terminbestätigung</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+                <div class="lg:col-span-8 space-y-6">
+                    <!-- Schritt 1 -->
+                    <div class="bg-white rounded-2xl p-5 sm:p-6 border border-salon-border card-elevated">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-6 h-6 rounded-full bg-salon-ink text-white text-xs font-semibold flex items-center justify-center">1</span>
+                                <h3 class="font-semibold text-salon-ink text-base">Leistungen auswählen</h3>
+                            </div>
+                            <span class="text-xs text-salon-muted">Mehrfachauswahl möglich</span>
+                        </div>
+                        <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-4 border-b border-salon-border"></div>
+                        <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                    </div>
+
+                    <!-- Schritt 2 -->
+                    <div class="bg-white rounded-2xl p-5 sm:p-6 border border-salon-border card-elevated">
+                        <div class="flex items-center gap-2.5 mb-4">
+                            <span class="w-6 h-6 rounded-full bg-salon-ink text-white text-xs font-semibold flex items-center justify-center">2</span>
+                            <h3 class="font-semibold text-salon-ink text-base">Wunschdatum & Uhrzeit</h3>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+                            <div>
+                                <label for="booking-date" class="block text-xs font-medium text-salon-muted mb-1.5">Datum wählen (Mo–Fr)</label>
+                                <input type="date" id="booking-date" onchange="handleDateChange()"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-salon-border bg-salon-bg/40 text-sm text-salon-ink focus:outline-none focus:border-salon-gold focus:ring-2 focus:ring-salon-gold/20 transition-all">
+                            </div>
+                            <div class="flex items-end">
+                                <div id="date-status-banner" class="w-full px-3.5 py-2.5 rounded-xl text-xs font-medium bg-salon-gold-light text-salon-ink border border-salon-gold/30">
+                                    Geöffnet: 08:00 – 18:00 Uhr
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-4 text-[11px] text-salon-muted mb-3">
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-white border border-salon-border inline-block"></span> Frei</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-salon-ink inline-block"></span> Ausgewählt</span>
+                            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-stone-200 inline-block"></span> Belegt / Feiertag</span>
+                        </div>
+
+                        <div id="timeslots-container" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2.5"></div>
+                        <p id="timeslot-hint" class="text-[11px] text-salon-muted mt-3">
+                            Die Verfügbarkeit wird automatisch anhand Ihrer gewählten Gesamtdauer, Sperrzeiten und Feiertage geprüft.
+                        </p>
+                    </div>
+
+                    <!-- Schritt 3 -->
+                    <div class="bg-white rounded-2xl p-5 sm:p-6 border border-salon-border card-elevated">
+                        <div class="flex items-center gap-2.5 mb-4">
+                            <span class="w-6 h-6 rounded-full bg-salon-ink text-white text-xs font-semibold flex items-center justify-center">3</span>
+                            <h3 class="font-semibold text-salon-ink text-base">Ihre Kontaktdaten</h3>
+                        </div>
+
+                        <form id="booking-form" onsubmit="submitCustomerBooking(event)" class="space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="cust-name" class="block text-xs font-medium text-salon-muted mb-1.5">Vor- & Nachname <span class="text-salon-gold-dark">*</span></label>
+                                    <input type="text" id="cust-name" required placeholder="z. B. Laura Schneider"
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-salon-border bg-salon-bg/30 text-sm focus:outline-none focus:border-salon-gold focus:ring-2 focus:ring-salon-gold/20">
+                                </div>
+                                <div>
+                                    <label for="cust-phone" class="block text-xs font-medium text-salon-muted mb-1.5">Telefonnummer / WhatsApp <span class="text-salon-gold-dark">*</span></label>
+                                    <input type="tel" id="cust-phone" required placeholder="z. B. 0176 12345678"
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-salon-border bg-salon-bg/30 text-sm focus:outline-none focus:border-salon-gold focus:ring-2 focus:ring-salon-gold/20">
+                                </div>
+                            </div>
+                            <div>
+                                <label for="cust-email" class="block text-xs font-medium text-salon-muted mb-1.5">E-Mail-Adresse (optional)</label>
+                                <input type="email" id="cust-email" placeholder="beispiel@mail.de"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-salon-border bg-salon-bg/30 text-sm focus:outline-none focus:border-salon-gold focus:ring-2 focus:ring-salon-gold/20">
+                            </div>
+                            <div>
+                                <label for="cust-note" class="block text-xs font-medium text-salon-muted mb-1.5">Wünsche / Notiz (optional)</label>
+                                <textarea id="cust-note" rows="2" placeholder="z. B. Haarfarbe, Wunschstylist, langes/dickes Haar..."
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-salon-border bg-salon-bg/30 text-sm focus:outline-none focus:border-salon-gold focus:ring-2 focus:ring-salon-gold/20 resize-none"></textarea>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Rechte Spalte -->
+                <aside class="lg:col-span-4 lg:sticky lg:top-32">
+                    <div class="bg-white rounded-2xl p-5 sm:p-6 border border-salon-border card-elevated space-y-5">
+                        <div class="border-b border-salon-border pb-3 flex items-center justify-between">
+                            <h3 class="font-serif text-lg font-semibold text-salon-ink">Ihre Buchung</h3>
+                            <span id="summary-count" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-salon-gold-light text-salon-gold-dark">0 gewählt</span>
+                        </div>
+
+                        <div id="summary-services" class="space-y-2 text-xs text-salon-muted">
+                            <p class="italic text-salon-muted/80">Bitte wählen Sie mindestens eine Leistung aus.</p>
+                        </div>
+
+                        <div class="border-t border-salon-border pt-4 space-y-2.5 text-sm">
+                            <div class="flex justify-between">
+                                <span class="text-salon-muted">Geschätzte Dauer</span>
+                                <span id="summary-duration" class="font-medium text-salon-ink">0 Min.</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-salon-muted">Datum</span>
+                                <span id="summary-date" class="font-medium text-salon-ink">-</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-salon-muted">Uhrzeit</span>
+                                <span id="summary-time" class="font-semibold text-salon-gold-dark">Nicht gewählt</span>
+                            </div>
+                        </div>
+
+                        <div class="border-t border-salon-border pt-4 flex items-baseline justify-between">
+                            <span class="text-sm text-salon-muted">Gesamtpreis</span>
+                            <span id="summary-price" class="font-serif text-2xl font-bold text-salon-ink">0,00 €</span>
+                        </div>
+                        <p id="summary-ab-hint" class="hidden text-[11px] text-salon-muted -mt-3 text-right">
+                            * Preise mit „ab“ variieren nach Haarlänge & Aufwand.
+                        </p>
+
+                        <button type="submit" form="booking-form" id="submit-booking-btn"
+                            class="w-full py-3.5 rounded-xl bg-salon-ink hover:bg-neutral-800 active:scale-[0.99] text-white font-semibold text-sm tracking-wide transition-all shadow-sm">
+                            Termin verbindlich buchen
+                        </button>
+                        <button type="button" onclick="openWhatsAppBooking()"
+                            class="w-full py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 font-medium text-xs sm:text-sm transition-colors">
+                            Per WhatsApp anfragen
+                        </button>
+                        <p class="text-[11px] text-center text-salon-muted">
+                            Bezahlung im Salon. Bei Verhinderung bitten wir um kurze telefonische Absage.
+                        </p>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- ====================================== -->
+        <!-- ANSICHT 2: SALON-VERWALTUNG (Admin)    -->
+        <!-- ====================================== -->
+        <section id="view-admin" class="hidden animate-fade space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-salon-border pb-5">
+                <div>
+                    <p class="text-xs uppercase tracking-[0.2em] text-salon-gold font-semibold mb-1">Salon-Dashboard</p>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-salon-ink">Termin- & Zeitverwaltung</h2>
+                    <p id="admin-welcome-user" class="text-xs text-salon-muted mt-1"></p>
+                </div>
+                <div class="flex flex-wrap gap-2.5">
+                    <button onclick="openAdminModal('block')"
+                        class="px-4 py-2.5 rounded-xl bg-white hover:bg-salon-gold-light border border-salon-border text-salon-ink text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5">
+                        <span>+ Zeit blockieren / Pause</span>
+                    </button>
+                    <button onclick="openAdminModal('manual')"
+                        class="px-4 py-2.5 rounded-xl bg-salon-ink hover:bg-neutral-800 text-white text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5 shadow-sm">
+                        <span>+ Termin eintragen</span>
+                    </button>
+                    <button onclick="logoutAdmin()"
+                        class="px-4 py-2.5 rounded-xl bg-white hover:bg-red-50 border border-salon-border hover:border-red-200 text-salon-muted hover:text-red-700 text-xs sm:text-sm font-medium transition-colors">
+                        Abmelden
+                    </button>
+                </div>
+            </div>
+
+            <!-- Übersichtskarten -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white rounded-2xl p-5 border border-salon-border card-elevated">
+                    <p class="text-xs text-salon-muted font-medium">Termine heute</p>
+                    <p id="stat-today" class="font-serif text-3xl font-bold text-salon-ink mt-1.5">0</p>
+                    <p class="text-[11px] text-salon-muted mt-1">Aktive Buchungen</p>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-salon-border card-elevated">
+                    <p class="text-xs text-salon-muted font-medium">Bestätigte Termine</p>
+                    <p id="stat-confirmed" class="font-serif text-3xl font-bold text-emerald-700 mt-1.5">0</p>
+                    <p class="text-[11px] text-salon-muted mt-1">Gesamt im System</p>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-salon-border card-elevated">
+                    <p class="text-xs text-salon-muted font-medium">Gesperrte Zeiten</p>
+                    <p id="stat-blocked" class="font-serif text-3xl font-bold text-salon-gold-dark mt-1.5">0</p>
+                    <p class="text-[11px] text-salon-muted mt-1">Pausen, Sperrungen & Feiertage</p>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-salon-border card-elevated">
+                    <p class="text-xs text-salon-muted font-medium">Geschätzter Tagesumsatz</p>
+                    <p id="stat-revenue" class="font-serif text-3xl font-bold text-salon-ink mt-1.5">0 €</p>
+                    <p class="text-[11px] text-salon-muted mt-1">Heutige bestätigte Termine</p>
+                </div>
+            </div>
+
+            <!-- Gesetzliche Feiertage (Deutschland nach Bundesland, 10-Jahres-Übersicht) -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-salon-border card-elevated space-y-4">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-salon-border pb-4">
+                    <div>
+                        <p class="text-[11px] uppercase tracking-[0.18em] text-salon-gold font-semibold">Kalendersperre · 10-Jahres-Plan</p>
+                        <h3 class="font-serif text-lg sm:text-xl font-semibold text-salon-ink">Gesetzliche Feiertage (Deutschland)</h3>
+                        <p id="holiday-range-hint" class="text-xs text-salon-muted mt-0.5">Wählen Sie Bundesland und Jahr (2026–2036), um Feiertage mit einem Klick für Buchungen zu sperren.</p>
+                    </div>
+                    <div class="flex flex-wrap items-end gap-2.5">
+                        <div>
+                            <label for="holiday-state" class="block text-[11px] font-medium text-salon-muted mb-1">Bundesland</label>
+                            <select id="holiday-state" onchange="renderHolidayChecklist()"
+                                class="px-3 py-2 rounded-xl border border-salon-border text-xs bg-salon-bg/40 focus:outline-none focus:border-salon-gold"></select>
+                        </div>
+                        <div>
+                            <label for="holiday-year" class="block text-[11px] font-medium text-salon-muted mb-1">Jahr</label>
+                            <select id="holiday-year" onchange="renderHolidayChecklist()"
+                                class="px-3 py-2 rounded-xl border border-salon-border text-xs bg-salon-bg/40 focus:outline-none focus:border-salon-gold"></select>
+                        </div>
+                        <button type="button" onclick="toggleAllHolidays(true)"
+                            class="px-3 py-2 rounded-xl border border-salon-border bg-salon-bg hover:bg-salon-gold-light text-xs font-medium text-salon-ink transition-colors">
+                            Alle wählen
+                        </button>
+                        <button type="button" onclick="toggleAllHolidays(false)"
+                            class="px-3 py-2 rounded-xl border border-salon-border bg-salon-bg hover:bg-stone-100 text-xs font-medium text-salon-muted transition-colors">
+                            Abwählen
+                        </button>
+                        <button type="button" onclick="lockSelectedHolidays()"
+                            class="px-4 py-2 rounded-xl bg-salon-ink hover:bg-neutral-800 text-white text-xs font-semibold transition-colors shadow-sm">
+                            Feiertage sperren
+                        </button>
+                    </div>
+                </div>
+
+                <div id="holiday-checklist" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+            </div>
+
+            <!-- Filterleiste -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-salon-border card-elevated">
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+                    <div>
+                        <label for="filter-date" class="block text-[11px] font-medium text-salon-muted mb-1">Datum filtern</label>
+                        <input type="date" id="filter-date" onchange="renderAdminList()"
+                            class="w-full px-3 py-2 rounded-xl border border-salon-border text-xs bg-salon-bg/40 focus:outline-none focus:border-salon-gold">
+                    </div>
+                    <div>
+                        <label for="filter-category" class="block text-[11px] font-medium text-salon-muted mb-1">Kategorie</label>
+                        <select id="filter-category" onchange="renderAdminList()"
+                            class="w-full px-3 py-2 rounded-xl border border-salon-border text-xs bg-salon-bg/40 focus:outline-none focus:border-salon-gold">
+                            <option value="all">Alle Kategorien</option>
+                            <option value="LADIES">LADIES</option>
+                            <option value="GENTLEMEN">GENTLEMEN</option>
+                            <option value="KIDS">KIDS (bis 11 J.)</option>
+                            <option value="TEENIES">TEENIES (12–16 J.)</option>
+                            <option value="COLOUR">COLOUR</option>
+                            <option value="STRÄHNEN">STRÄHNEN</option>
+                            <option value="PFLEGEPROGRAMM">PFLEGEPROGRAMM</option>
+                            <option value="FEIERTAG">Feiertage</option>
+                            <option value="BLOCK">Gesperrte Zeiten</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="filter-status" class="block text-[11px] font-medium text-salon-muted mb-1">Status</label>
+                        <select id="filter-status" onchange="renderAdminList()"
+                            class="w-full px-3 py-2 rounded-xl border border-salon-border text-xs bg-salon-bg/40 focus:outline-none focus:border-salon-gold">
+                            <option value="all">Alle Status</option>
+                            <option value="confirmed">Bestätigt</option>
+                            <option value="cancelled">Storniert</option>
+                            <option value="blocked">Blockiert</option>
+                        </select>
+                    </div>
+                    <div class="flex justify-end sm:justify-start">
+                        <button onclick="resetAdminFilters()" class="w-full sm:w-auto px-4 py-2 rounded-xl border border-salon-border text-xs font-medium text-salon-muted hover:text-salon-ink hover:bg-salon-bg transition-colors">
+                            Filter zurücksetzen
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Terminliste -->
+            <div id="admin-list-container" class="space-y-3"></div>
+        </section>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- FOOTER -->
+    <!-- ========================================== -->
+    <footer class="bg-salon-ink text-white/80 mt-auto border-t border-white/10">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 text-center text-xs sm:text-sm space-y-2">
+            <p class="font-serif text-base text-white tracking-wide">HAIR LOUNGE <span class="text-salon-gold">Ottobrunn</span></p>
+            <p class="text-white/70 text-xs">
+                Rosenheimer Landstraße 27, 85521 Ottobrunn &nbsp;·&nbsp;
+                Tel: <a href="tel:08966594004" class="hover:text-salon-gold transition-colors">089 / 665 940 04</a> &nbsp;·&nbsp;
+                Mo–Fr: 08:00–18:00 Uhr &nbsp;·&nbsp;
+                Instagram: <a href="https://www.instagram.com/hairlounge_ottobrunn/" target="_blank" rel="noopener" class="text-salon-gold hover:underline">@hairlounge_ottobrunn</a>
+            </p>
+        </div>
+    </footer>
+
+    <!-- ========================================== -->
+    <!-- MODAL: BUCHUNGSBESTÄTIGUNG (Kunde)         -->
+    <!-- ========================================== -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-salon-ink/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 border border-salon-border shadow-2xl animate-fade">
+            <div class="w-12 h-12 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center mx-auto mb-3 text-xl font-bold">
+                ✓
+            </div>
+            <h3 class="font-serif text-center text-xl font-semibold text-salon-ink">Termin bestätigt!</h3>
+            <p class="text-center text-xs text-salon-muted mt-1">Wir freuen uns auf Ihren Besuch in der HAIR LOUNGE Ottobrunn.</p>
+
+            <div class="mt-5 bg-salon-bg rounded-2xl p-4 space-y-2.5 text-sm border border-salon-border">
+                <div class="flex justify-between items-center pb-2 border-b border-salon-border">
+                    <span class="text-salon-muted text-xs">Buchungsnummer</span>
+                    <span id="modal-code" class="font-mono font-bold text-salon-gold-dark text-sm"></span>
+                </div>
+                <div class="flex justify-between gap-2">
+                    <span class="text-salon-muted shrink-0">Leistung(en)</span>
+                    <span id="modal-services" class="font-medium text-salon-ink text-right text-xs"></span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-salon-muted">Datum</span>
+                    <span id="modal-date" class="font-medium text-salon-ink"></span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-salon-muted">Uhrzeit & Dauer</span>
+                    <span id="modal-time" class="font-medium text-salon-ink"></span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-salon-muted">Preis</span>
+                    <span id="modal-price" class="font-bold text-salon-ink"></span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-salon-muted">Kunde</span>
+                    <span id="modal-name" class="font-medium text-salon-ink"></span>
+                </div>
+            </div>
+
+            <div class="mt-5 flex flex-col sm:flex-row gap-2.5">
+                <button onclick="copyBookingCode()" class="flex-1 py-2.5 rounded-xl bg-salon-gold-light hover:bg-salon-gold/20 border border-salon-gold/40 text-salon-ink text-xs sm:text-sm font-medium transition-colors">
+                    Buchungsnummer kopieren
+                </button>
+                <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-salon-ink hover:bg-neutral-800 text-white text-xs sm:text-sm font-medium transition-colors">
+                    Weiteren Termin buchen
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL: ADMIN-ZUGANG (3x Klick auf HL-Logo) -->
+    <!-- ========================================== -->
+    <div id="admin-auth-modal" class="hidden fixed inset-0 z-50 bg-salon-ink/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 border border-salon-border shadow-2xl animate-fade">
+            <div class="flex items-center justify-between mb-4 border-b border-salon-border pb-3">
+                <div>
+                    <p class="text-[10px] uppercase tracking-[0.2em] text-salon-gold font-semibold">Admin-Bereich</p>
+                    <h3 id="auth-modal-title" class="font-serif text-xl font-semibold text-salon-ink">Verwaltung</h3>
+                </div>
+                <button onclick="closeAdminAuth()" class="text-salon-muted hover:text-salon-ink text-2xl leading-none">&times;</button>
+            </div>
+
+            <form id="auth-setup-form" onsubmit="submitAdminSetup(event)" class="hidden space-y-3.5">
+                <p class="text-xs text-salon-muted">
+                    Erstmalige Einrichtung: Bitte legen Sie Ihre Administrator-E-Mail-Adresse und Ihr Login-Passwort fest.
+                </p>
+                <div>
+                    <label for="setup-email" class="block text-xs font-medium text-salon-muted mb-1">Admin E-Mail-Adresse</label>
+                    <input type="email" id="setup-email" required placeholder="inhaber@salon.de"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-salon-border bg-salon-bg/40 text-sm focus:outline-none focus:border-salon-gold">
+                </div>
+                <div>
+                    <label for="setup-password" class="block text-xs font-medium text-salon-muted mb-1">Passwort</label>
+                    <input type="password" id="setup-password" required minlength="4" placeholder="Mindestens 4 Zeichen"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-salon-border bg-salon-bg/40 text-sm focus:outline-none focus:border-salon-gold">
+                </div>
+                <div>
+                    <label for="setup-password-confirm" class="block text-xs font-medium text-salon-muted mb-1">Passwort wiederholen</label>
+                    <input type="password" id="setup-password-confirm" required minlength="4" placeholder="Passwort bestätigen"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-salon-border bg-salon-bg/40 text-sm focus:outline-none focus:border-salon-gold">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-salon-ink hover:bg-neutral-800 text-white text-sm font-semibold transition-colors">
+                    Weiter & Bestätigungsmail anfordern
+                </button>
+            </form>
+
+            <div id="auth-email-click-step" class="hidden space-y-4">
+                <div class="bg-salon-gold-light border border-salon-gold/40 rounded-xl p-4 text-xs text-salon-ink space-y-2">
+                    <p class="font-semibold text-sm">📧 Bestätigungsmail gesendet</p>
+                    <p class="text-salon-muted">
+                        Wir haben eine Bestätigungsmail an <strong id="click-email-display" class="text-salon-ink"></strong> gesendet.
+                    </p>
+                    <p class="text-[11px] text-salon-gold-dark font-medium">
+                        Bitte öffnen Sie die E-Mail und klicken Sie auf den Bestätigungslink, um Ihren 6-stelligen Verifizierungscode zu erhalten.
+                    </p>
+                </div>
+                <button type="button" onclick="confirmEmailLinkClicked()"
+                    class="w-full py-3 rounded-xl bg-salon-ink hover:bg-neutral-800 text-white text-sm font-semibold transition-colors">
+                    Bestätigungslink in der E-Mail klicken (Demo)
+                </button>
+            </div>
+
+            <form id="auth-verify-form" onsubmit="submitAdminVerify(event)" class="hidden space-y-4">
+                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-xs text-salon-ink space-y-1">
+                    <p class="font-semibold text-emerald-800">✓ E-Mail-Link bestätigt</p>
+                    <p class="text-salon-muted">
+                        Bitte geben Sie nun den 6-stelligen Bestätigungscode für <strong id="verify-email-display" class="text-salon-ink"></strong> ein, um die Verwaltung freizuschalten.
+                    </p>
+                    <p class="text-[11px] text-emerald-800 font-medium pt-1">
+                        Ihr Code lautet (Demo ohne Mailserver): <span id="verify-code-preview" class="font-mono font-bold text-sm text-salon-ink tracking-widest"></span>
+                    </p>
+                </div>
+                <div>
+                    <label for="verify-code-input" class="block text-xs font-medium text-salon-muted mb-1">6-stelliger Bestätigungscode</label>
+                    <input type="text" id="verify-code-input" required maxlength="6" placeholder="z. B. 123456"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-salon-border bg-salon-bg/40 text-sm font-mono tracking-widest text-center focus:outline-none focus:border-salon-gold">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-salon-ink hover:bg-neutral-800 text-white text-sm font-semibold transition-colors">
+                    Code bestätigen & Verwaltung öffnen
+                </button>
+            </form>
+
+            <form id="auth-login-form" onsubmit="submitAdminLogin(event)" class="hidden space-y-4">
+                <p class="text-xs text-salon-muted">
+                    Bitte melden Sie sich mit Ihrer Administrator-E-Mail-Adresse und Ihrem Passwort an.
+                </p>
+                <div>
+                    <label for="login-email" class="block text-xs font-medium text-salon-muted mb-1">E-Mail-Adresse</label>
+                    <input type="email" id="login-email" required placeholder="inhaber@salon.de"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-salon-border bg-salon-bg/40 text-sm focus:outline-none focus:border-salon-gold">
+                </div>
+                <div>
+                    <label for="login-password" class="block text-xs font-medium text-salon-muted mb-1">Passwort</label>
+                    <input type="password" id="login-password" required placeholder="Passwort"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-salon-border bg-salon-bg/40 text-sm focus:outline-none focus:border-salon-gold">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-salon-ink hover:bg-neutral-800 text-white text-sm font-semibold transition-colors">
+                    Anmelden
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL: ADMIN (Termin eintragen / Blockieren) -->
+    <!-- ========================================== -->
+    <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-salon-ink/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 border border-salon-border shadow-2xl animate-fade">
+            <div class="flex items-center justify-between mb-4 border-b border-salon-border pb-3">
+                <h3 id="admin-modal-title" class="font-serif text-lg font-semibold text-salon-ink">Eintrag erstellen</h3>
+                <button onclick="closeAdminModal()" class="text-salon-muted hover:text-salon-ink text-xl leading-none">&times;</button>
+            </div>
+            <form id="admin-form" onsubmit="submitAdminForm(event)" class="space-y-4">
+                <input type="hidden" id="admin-mode" value="block">
+
+                <div id="admin-service-wrap" class="hidden">
+                    <label class="block text-xs font-medium text-salon-muted mb-1">Leistung wählen</label>
+                    <select id="admin-service" class="w-full px-3 py-2.5 rounded-xl border border-salon-border text-sm bg-salon-bg/40 focus:outline-none focus:border-salon-gold"></select>
+                </div>
+
+                <div id="admin-duration-wrap">
+                    <label class="block text-xs font-medium text-salon-muted mb-1">Dauer der Sperrung</label>
+                    <select id="admin-duration" class="w-full px-3 py-2.5 rounded-xl border border-salon-border text-sm bg-salon-bg/40 focus:outline-none focus:border-salon-gold">
+                        <option value="30">30 Minuten</option>
+                        <option value="60" selected>60 Minuten (z. B. Mittagspause)</option>
+                        <option value="90">90 Minuten</option>
+                        <option value="120">120 Minuten</option>
+                        <option value="180">180 Minuten (3 Std.)</option>
+                        <option value="600">Ganzer Tag (08:00 – 18:00)</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-salon-muted mb-1">Datum (Mo–Fr)</label>
+                        <input type="date" id="admin-date" required class="w-full px-3 py-2.5 rounded-xl border border-salon-border text-sm bg-salon-bg/40 focus:outline-none focus:border-salon-gold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-salon-muted mb-1">Startzeit</label>
+                        <select id="admin-time" required class="w-full px-3 py-2.5 rounded-xl border border-salon-border text-sm bg-salon-bg/40 focus:outline-none focus:border-salon-gold"></select>
+                    </div>
+                </div>
+
+                <div>
+                    <label id="admin-name-label" class="block text-xs font-medium text-salon-muted mb-1">Grund der Sperrung</label>
+                    <input type="text" id="admin-name" required placeholder="z. B. Mittagspause / Urlaub" class="w-full px-3 py-2.5 rounded-xl border border-salon-border text-sm bg-salon-bg/40 focus:outline-none focus:border-salon-gold">
+                </div>
+
+                <div id="admin-phone-wrap" class="hidden">
+                    <label class="block text-xs font-medium text-salon-muted mb-1">Telefonnummer / WhatsApp</label>
+                    <input type="tel" id="admin-phone" placeholder="z. B. 0171 9876543" class="w-full px-3 py-2.5 rounded-xl border border-salon-border text-sm bg-salon-bg/40 focus:outline-none focus:border-salon-gold">
+                </div>
+
+                <div class="flex gap-2.5 pt-2">
+                    <button type="button" onclick="closeAdminModal()" class="flex-1 py-2.5 rounded-xl bg-salon-bg border border-salon-border text-salon-ink text-sm font-medium">Abbrechen</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-salon-ink hover:bg-neutral-800 text-white text-sm font-medium">Speichern</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. KONFIGURATION & SALON-LEISTUNGEN
+        // ==========================================
+        const STORAGE_KEY = 'hairlounge_ottobrunn_bookings_v1';
+        const ADMIN_KEY = 'hairlounge_ottobrunn_admin_v2';
+        const SESSION_KEY = 'hairlounge_ottobrunn_admin_session_v2';
+        const WHATSAPP_SALON_PHONE = '4915127655586';
+        const HOLIDAY_HORIZON_YEARS = 10;
+        const OPEN_MIN = 8 * 60;
+        const CLOSE_MIN = 18 * 60;
+        const SLOT_STEP = 30;
+
+        const CATEGORIES = ['Alle', 'LADIES', 'GENTLEMEN', 'KIDS', 'TEENIES', 'COLOUR', 'STRÄHNEN', 'PFLEGEPROGRAMM'];
+
+        const BUNDESLAENDER = [
+            { code: 'BY', name: 'Bayern (BY)' },
+            { code: 'BW', name: 'Baden-Württemberg (BW)' },
+            { code: 'BE', name: 'Berlin (BE)' },
+            { code: 'BB', name: 'Brandenburg (BB)' },
+            { code: 'HB', name: 'Bremen (HB)' },
+            { code: 'HH', name: 'Hamburg (HH)' },
+            { code: 'HE', name: 'Hessen (HE)' },
+            { code: 'MV', name: 'Mecklenburg-Vorpommern (MV)' },
+            { code: 'NI', name: 'Niedersachsen (NI)' },
+            { code: 'NW', name: 'Nordrhein-Westfalen (NW)' },
+            { code: 'RP', name: 'Rheinland-Pfalz (RP)' },
+            { code: 'SL', name: 'Saarland (SL)' },
+            { code: 'SN', name: 'Sachsen (SN)' },
+            { code: 'ST', name: 'Sachsen-Anhalt (ST)' },
+            { code: 'SH', name: 'Schleswig-Holstein (SH)' },
+            { code: 'TH', name: 'Thüringen (TH)' }
+        ];
+
+        const SERVICES = [
+            { id: 'l1', category: 'LADIES', name: 'Waschen - Schneiden - Föhnen', price: 57.00, isFrom: false, duration: 60 },
+            { id: 'l2', category: 'LADIES', name: 'Cut & Go', price: 49.00, isFrom: false, duration: 45 },
+            { id: 'l3', category: 'LADIES', name: 'Waschen - Föhnen', price: 32.00, isFrom: true, duration: 45 },
+            { id: 'l4', category: 'LADIES', name: 'Dauerwelle', price: 60.00, isFrom: true, duration: 120 },
+            { id: 'g1', category: 'GENTLEMEN', name: 'Waschen - Schneiden - Föhnen', price: 30.00, isFrom: false, duration: 30 },
+            { id: 'k1', category: 'KIDS', name: 'Kinderhaarschnitt (bis 11 Jahre)', price: 25.00, isFrom: false, duration: 30 },
+            { id: 't1', category: 'TEENIES', name: 'Boys (12–16 Jahre)', price: 27.00, isFrom: false, duration: 30 },
+            { id: 't2', category: 'TEENIES', name: 'Girls ohne Föhnen (12–16 Jahre)', price: 39.00, isFrom: false, duration: 45 },
+            { id: 't3', category: 'TEENIES', name: 'Girls mit Föhnen (12–16 Jahre)', price: 45.00, isFrom: false, duration: 60 },
+            { id: 'c1', category: 'COLOUR', name: 'Farbe Ansatz', price: 50.00, isFrom: true, duration: 90 },
+            { id: 'c2', category: 'COLOUR', name: 'Komplettfärbung', price: 60.00, isFrom: true, duration: 120 },
+            { id: 'c3', category: 'COLOUR', name: 'Tönung', price: 50.00, isFrom: true, duration: 60 },
+            { id: 'c4', category: 'COLOUR', name: 'Balayage', price: 150.00, isFrom: true, duration: 180 },
+            { id: 's1', category: 'STRÄHNEN', name: 'Strähnen komplett', price: 82.00, isFrom: true, duration: 120 },
+            { id: 's2', category: 'STRÄHNEN', name: 'Oberkopfsträhnen', price: 56.00, isFrom: true, duration: 90 },
+            { id: 's3', category: 'STRÄHNEN', name: 'Highlights', price: 35.00, isFrom: true, duration: 60 },
+            { id: 'p1', category: 'PFLEGEPROGRAMM', name: 'Keratinbehandlung', price: 120.00, isFrom: true, duration: 120 },
+            { id: 'p2', category: 'PFLEGEPROGRAMM', name: 'Keratin Botox Intensivpflege', price: 30.00, isFrom: true, duration: 45 },
+            { id: 'p3', category: 'PFLEGEPROGRAMM', name: 'Intense Treatment', price: 12.00, isFrom: false, duration: 15 },
+            { id: 'p4', category: 'PFLEGEPROGRAMM', name: 'Augenbrauen zupfen', price: 10.00, isFrom: false, duration: 15 },
+            { id: 'p5', category: 'PFLEGEPROGRAMM', name: 'Augenbrauen färben', price: 10.00, isFrom: false, duration: 15 },
+            { id: 'p6', category: 'PFLEGEPROGRAMM', name: 'Wimpern färben', price: 18.00, isFrom: false, duration: 20 }
+        ];
+
+        let state = {
+            activeCategory: 'LADIES',
+            selectedServiceIds: ['l1'],
+            selectedDate: '',
+            selectedTime: '',
+            bookings: []
+        };
+        let lastBookingCode = '';
+        let pendingVerification = null;
+        let logoClickCount = 0;
+        let logoClickTimer = null;
+
+        // ==========================================
+        // 2. HILFSFUNKTIONEN, WHATSAPP & FEIERTAGE
+        // ==========================================
+        function formatEuro(num, isFrom = false) {
+            const formatted = num.toFixed(2).replace('.', ',') + ' €';
+            return isFrom ? `ab ${formatted}` : formatted;
+        }
+
+        function toDateStr(dateObj) {
+            const pad = n => String(n).padStart(2, '0');
+            return `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}`;
+        }
+
+        function formatDateDE(dateStr) {
+            if (!dateStr) return '-';
+            const [y, m, d] = dateStr.split('-');
+            return `${d}.${m}.${y}`;
+        }
+
+        function isWeekend(dateStr) {
+            if (!dateStr) return false;
+            const [y, m, d] = dateStr.split('-').map(Number);
+            const day = new Date(y, m - 1, d).getDay();
+            return day === 0 || day === 6;
+        }
+
+        function getNextWorkdayStr() {
+            const d = new Date();
+            while (d.getDay() === 0 || d.getDay() === 6) {
+                d.setDate(d.getDate() + 1);
+            }
+            return toDateStr(d);
+        }
+
+        function timeToMin(t) {
+            const [h, m] = t.split(':').map(Number);
+            return h * 60 + m;
+        }
+
+        function minToTime(mins) {
+            const h = Math.floor(mins / 60);
+            const m = mins % 60;
+            return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+        }
+
+        function generateBookingCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let rnd = '';
+            for (let i = 0; i < 4; i++) rnd += chars.charAt(Math.floor(Math.random() * chars.length));
+            return `HL-2026-${rnd}`;
+        }
+
+        function normalizeWhatsAppPhone(rawPhone) {
+            if (!rawPhone) return '';
+            let digits = String(rawPhone).replace(/[^\d+]/g, '');
+            if (digits.startsWith('+')) digits = digits.slice(1);
+            else if (digits.startsWith('00')) digits = digits.slice(2);
+            else if (digits.startsWith('0')) digits = '49' + digits.slice(1);
+            return digits.length >= 8 ? digits : '';
+        }
+
+        function getEasterSunday(year) {
+            const a = year % 19;
+            const b = Math.floor(year / 100);
+            const c = year % 100;
+            const d = Math.floor(b / 4);
+            const e = b % 4;
+            const f = Math.floor((b + 8) / 25);
+            const g = Math.floor((b - f + 1) / 3);
+            const h = (19 * a + b - d - g + 15) % 30;
+            const i = Math.floor(c / 4);
+            const k = c % 4;
+            const l = (32 + 2 * e + 2 * i - h - k) % 7;
+            const m = Math.floor((a + 11 * h + 22 * l) / 451);
+            const month = Math.floor((h + l - 7 * m + 114) / 31);
+            const day = ((h + l - 7 * m + 114) % 31) + 1;
+            return new Date(year, month - 1, day);
+        }
+
+        function addDays(dateObj, days) {
+            const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate() + days);
+            return toDateStr(d);
+        }
+
+        function getGermanHolidays(year, stateCode) {
+            const easter = getEasterSunday(year);
+            const inStates = codes => codes.includes(stateCode);
+
+            const list = [
+                { date: `${year}-01-01`, name: 'Neujahr' },
+                { date: addDays(easter, -2), name: 'Karfreitag' },
+                { date: addDays(easter, 1), name: 'Ostermontag' },
+                { date: `${year}-05-01`, name: 'Tag der Arbeit' },
+                { date: addDays(easter, 39), name: 'Christi Himmelfahrt' },
+                { date: addDays(easter, 50), name: 'Pfingstmontag' },
+                { date: `${year}-10-03`, name: 'Tag der Deutschen Einheit' },
+                { date: `${year}-12-25`, name: '1. Weihnachtsfeiertag' },
+                { date: `${year}-12-26`, name: '2. Weihnachtsfeiertag' }
+            ];
+
+            if (inStates(['BW', 'BY', 'ST'])) list.push({ date: `${year}-01-06`, name: 'Heilige Drei Könige' });
+            if (inStates(['BE', 'MV'])) list.push({ date: `${year}-03-08`, name: 'Internationaler Frauentag' });
+            if (inStates(['BW'])) list.push({ date: addDays(easter, -3), name: 'Gründonnerstag (BW)' });
+            if (inStates(['BB'])) {
+                list.push({ date: addDays(easter, 0), name: 'Ostersonntag (BB)' });
+                list.push({ date: addDays(easter, 49), name: 'Pfingstsonntag (BB)' });
+            }
+            if (inStates(['BW', 'BY', 'HE', 'NW', 'RP', 'SL', 'SN'])) list.push({ date: addDays(easter, 60), name: 'Fronleichnam' });
+            if (inStates(['BY'])) list.push({ date: `${year}-08-08`, name: 'Augsburger Friedensfest (nur Augsburg)' });
+            if (inStates(['BY', 'SL'])) list.push({ date: `${year}-08-15`, name: 'Mariä Himmelfahrt' });
+            if (inStates(['TH'])) list.push({ date: `${year}-09-20`, name: 'Weltkindertag' });
+            if (inStates(['BB', 'HB', 'HH', 'MV', 'NI', 'SN', 'ST', 'SH', 'TH'])) list.push({ date: `${year}-10-31`, name: 'Reformationstag' });
+            if (inStates(['BW', 'BY', 'NW', 'RP', 'SL'])) list.push({ date: `${year}-11-01`, name: 'Allerheiligen' });
+            if (inStates(['SN'])) {
+                const nov23 = new Date(year, 10, 23);
+                list.push({ date: addDays(nov23, -((nov23.getDay() + 4) % 7)), name: 'Buß- und Bettag' });
+            }
+
+            return list.sort((a, b) => a.date.localeCompare(b.date));
+        }
+
+        async function hashPassword(pw) {
+            if (window.crypto && crypto.subtle) {
+                const enc = new TextEncoder().encode(pw);
+                const buf = await crypto.subtle.digest('SHA-256', enc);
+                return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+            return btoa(unescape(encodeURIComponent(pw)));
+        }
+
+        function showToast(msg, type = 'default') {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            const style = type === 'error'
+                ? 'bg-red-700 text-white border-red-600'
+                : type === 'success'
+                ? 'bg-salon-ink text-white border-salon-gold/60'
+                : 'bg-white text-salon-ink border-salon-border';
+            el.className = `${style} px-4 py-3 rounded-xl text-xs sm:text-sm font-medium border shadow-lg pointer-events-auto animate-fade`;
+            el.textContent = msg;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.25s';
+                setTimeout(() => el.remove(), 250);
+            }, 3200);
+        }
+
+        // ==========================================
+        // 3. LOCALSTORAGE & ADMIN-AUTH (3x Klick auf HL)
+        // ==========================================
+        function handleLogoClick() {
+            logoClickCount += 1;
+            clearTimeout(logoClickTimer);
+            if (logoClickCount >= 3) {
+                logoClickCount = 0;
+                openAdminAuth();
+                return;
+            }
+            logoClickTimer = setTimeout(() => {
+                logoClickCount = 0;
+            }, 1200);
+        }
+
+        function loadBookings() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    state.bookings = JSON.parse(raw);
+                    return;
+                }
+            } catch (e) {
+                console.warn('Fehler beim Laden aus localStorage', e);
+            }
+            state.bookings = [];
+            saveBookings();
+        }
+
+        function saveBookings() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state.bookings));
+            } catch (e) {
+                console.warn('Fehler beim Speichern', e);
+            }
+        }
+
+        function getAdminAccount() {
+            try {
+                const raw = localStorage.getItem(ADMIN_KEY);
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function saveAdminAccount(account) {
+            localStorage.setItem(ADMIN_KEY, JSON.stringify(account));
+        }
+
+        function hideAllAuthSteps() {
+            document.getElementById('auth-setup-form').classList.add('hidden');
+            document.getElementById('auth-email-click-step').classList.add('hidden');
+            document.getElementById('auth-verify-form').classList.add('hidden');
+            document.getElementById('auth-login-form').classList.add('hidden');
+        }
+
+        function openAdminAuth() {
+            if (sessionStorage.getItem(SESSION_KEY) === 'true') {
+                switchView('admin');
+                return;
+            }
+
+            const modal = document.getElementById('admin-auth-modal');
+            const title = document.getElementById('auth-modal-title');
+            hideAllAuthSteps();
+
+            const admin = getAdminAccount();
+            if (!admin) {
+                title.textContent = 'Admin-Konto einrichten';
+                document.getElementById('auth-setup-form').classList.remove('hidden');
+            } else if (!admin.verified) {
+                document.getElementById('click-email-display').textContent = admin.email;
+                title.textContent = 'E-Mail bestätigen';
+                document.getElementById('auth-email-click-step').classList.remove('hidden');
+            } else {
+                title.textContent = 'Admin-Anmeldung';
+                document.getElementById('auth-login-form').classList.remove('hidden');
+            }
+            modal.classList.remove('hidden');
+        }
+
+        function closeAdminAuth() {
+            document.getElementById('admin-auth-modal').classList.add('hidden');
+        }
+
+        async function submitAdminSetup(e) {
+            e.preventDefault();
+            const email = document.getElementById('setup-email').value.trim().toLowerCase();
+            const pw = document.getElementById('setup-password').value;
+            const pwConfirm = document.getElementById('setup-password-confirm').value;
+
+            if (pw !== pwConfirm) {
+                showToast('Die Passwörter stimmen nicht überein.', 'error');
+                return;
+            }
+
+            const passwordHash = await hashPassword(pw);
+            saveAdminAccount({ email, passwordHash, verified: false, createdAt: Date.now() });
+
+            hideAllAuthSteps();
+            document.getElementById('click-email-display').textContent = email;
+            document.getElementById('auth-modal-title').textContent = 'Bestätigungsmail gesendet';
+            document.getElementById('auth-email-click-step').classList.remove('hidden');
+            showToast('Bestätigungsmail wurde versendet (Demo).', 'success');
+        }
+
+        function confirmEmailLinkClicked() {
+            const admin = getAdminAccount();
+            if (!admin) return;
+            const code = String(Math.floor(100000 + Math.random() * 900000));
+            pendingVerification = { code };
+
+            hideAllAuthSteps();
+            document.getElementById('verify-email-display').textContent = admin.email;
+            document.getElementById('verify-code-preview').textContent = code;
+            document.getElementById('auth-modal-title').textContent = 'Verifizierungscode eingeben';
+            document.getElementById('auth-verify-form').classList.remove('hidden');
+            showToast('Link bestätigt. Bitte 6-stelligen Code eingeben.', 'success');
+        }
+
+        function submitAdminVerify(e) {
+            e.preventDefault();
+            const inputCode = document.getElementById('verify-code-input').value.trim();
+            if (!pendingVerification || inputCode !== pendingVerification.code) {
+                showToast('Ungültiger Bestätigungscode. Bitte erneut prüfen.', 'error');
+                return;
+            }
+
+            const admin = getAdminAccount();
+            if (admin) {
+                admin.verified = true;
+                saveAdminAccount(admin);
+                sessionStorage.setItem(SESSION_KEY, 'true');
+                pendingVerification = null;
+                document.getElementById('auth-verify-form').reset();
+                closeAdminAuth();
+                switchView('admin');
+                showToast('Verwaltung erfolgreich freigeschaltet!', 'success');
+            }
+        }
+
+        async function submitAdminLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim().toLowerCase();
+            const pw = document.getElementById('login-password').value;
+            const admin = getAdminAccount();
+            if (!admin) return;
+
+            const pwHash = await hashPassword(pw);
+            if (email === admin.email.toLowerCase() && pwHash === admin.passwordHash) {
+                sessionStorage.setItem(SESSION_KEY, 'true');
+                document.getElementById('auth-login-form').reset();
+                closeAdminAuth();
+                switchView('admin');
+                showToast('Erfolgreich angemeldet!', 'success');
+            } else {
+                showToast('E-Mail-Adresse oder Passwort falsch.', 'error');
+            }
+        }
+
+        function logoutAdmin() {
+            sessionStorage.removeItem(SESSION_KEY);
+            switchView('customer');
+            showToast('Erfolgreich abgemeldet.');
+        }
+
+        // ==========================================
+        // 4. ANSICHTEN WECHSELN
+        // ==========================================
+        function switchView(view) {
+            const vCust = document.getElementById('view-customer');
+            const vAdmin = document.getElementById('view-admin');
+
+            if (view === 'customer') {
+                vCust.classList.remove('hidden');
+                vAdmin.classList.add('hidden');
+                renderTimeSlots();
+            } else {
+                vCust.classList.add('hidden');
+                vAdmin.classList.remove('hidden');
+                const admin = getAdminAccount();
+                if (admin) {
+                    document.getElementById('admin-welcome-user').textContent = `Angemeldet als: ${admin.email}`;
+                }
+                initHolidayControls();
+                renderAdminStats();
+                renderAdminList();
+            }
+        }
+
+        // ==========================================
+        // 5. KUNDENANSICHT & WHATSAPP
+        // ==========================================
+        function renderCategoryTabs() {
+            const container = document.getElementById('category-tabs');
+            container.innerHTML = CATEGORIES.map(cat => {
+                const active = state.activeCategory === cat;
+                return `
+                    <button type="button" onclick="selectCategory('${cat}')"
+                        class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide transition-all border ${active ? 'bg-salon-ink text-white border-salon-ink' : 'bg-white text-salon-muted border-salon-border hover:border-salon-gold hover:text-salon-ink'}">
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectCategory(cat) {
+            state.activeCategory = cat;
+            renderCategoryTabs();
+            renderServices();
+        }
+
+        function renderServices() {
+            const grid = document.getElementById('services-grid');
+            const list = state.activeCategory === 'Alle'
+                ? SERVICES
+                : SERVICES.filter(s => s.category === state.activeCategory);
+
+            grid.innerHTML = list.map(s => {
+                const isSelected = state.selectedServiceIds.includes(s.id);
+                return `
+                    <button type="button" onclick="toggleService('${s.id}')"
+                        class="service-item ${isSelected ? 'selected' : 'border-salon-border bg-white hover:border-salon-gold/60'} border rounded-xl p-4 text-left transition-all flex flex-col justify-between gap-2">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <span class="text-[10px] font-semibold uppercase tracking-wider text-salon-gold-dark">${s.category}</span>
+                                <p class="font-medium text-salon-ink text-sm leading-snug mt-0.5">${s.name}</p>
+                            </div>
+                            <span class="w-5 h-5 rounded-full border shrink-0 flex items-center justify-center text-[10px] ${isSelected ? 'bg-salon-gold border-salon-gold text-white' : 'border-salon-border text-transparent'}">✓</span>
+                        </div>
+                        <div class="flex items-center justify-between pt-1.5 border-t border-salon-border/60 text-xs">
+                            <span class="text-salon-muted">⏱ ${s.duration} Min.</span>
+                            <span class="font-semibold text-salon-ink">${formatEuro(s.price, s.isFrom)}</span>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function toggleService(id) {
+            const idx = state.selectedServiceIds.indexOf(id);
+            if (idx === -1) state.selectedServiceIds.push(id);
+            else state.selectedServiceIds.splice(idx, 1);
+            state.selectedTime = '';
+            renderServices();
+            updateSummary();
+            renderTimeSlots();
+        }
+
+        function getSelectedTotals() {
+            const selected = SERVICES.filter(s => state.selectedServiceIds.includes(s.id));
+            const totalDuration = selected.reduce((sum, s) => sum + s.duration, 0);
+            const totalPrice = selected.reduce((sum, s) => sum + s.price, 0);
+            const hasFrom = selected.some(s => s.isFrom);
+            return { selected, totalDuration, totalPrice, hasFrom };
+        }
+
+        function updateSummary() {
+            const { selected, totalDuration, totalPrice, hasFrom } = getSelectedTotals();
+            document.getElementById('summary-count').textContent = `${selected.length} gewählt`;
+
+            const listEl = document.getElementById('summary-services');
+            if (selected.length === 0) {
+                listEl.innerHTML = '<p class="italic text-salon-muted/80">Bitte wählen Sie mindestens eine Leistung aus.</p>';
+            } else {
+                listEl.innerHTML = selected.map(s => `
+                    <div class="flex justify-between gap-2 text-salon-ink">
+                        <span class="truncate">• ${s.name}</span>
+                        <span class="shrink-0 font-medium">${formatEuro(s.price, s.isFrom)}</span>
+                    </div>
+                `).join('');
+            }
+
+            document.getElementById('summary-duration').textContent = totalDuration > 0 ? `${totalDuration} Min.` : '0 Min.';
+            document.getElementById('summary-date').textContent = formatDateDE(state.selectedDate);
+            document.getElementById('summary-time').textContent = state.selectedTime ? `${state.selectedTime} Uhr` : 'Nicht gewählt';
+            document.getElementById('summary-price').textContent = formatEuro(totalPrice, hasFrom && totalPrice > 0);
+            document.getElementById('summary-ab-hint').classList.toggle('hidden', !hasFrom);
+        }
+
+        function handleDateChange() {
+            const input = document.getElementById('booking-date');
+            const val = input.value;
+            const today = toDateStr(new Date());
+            if (!val || val < today) {
+                input.value = getNextWorkdayStr();
+                state.selectedDate = input.value;
+                showToast('Vergangene Daten sind nicht buchbar.', 'error');
+            } else {
+                state.selectedDate = val;
+            }
+            state.selectedTime = '';
+            renderTimeSlots();
+            updateSummary();
+        }
+
+        function getHolidayLockForDate(dateStr) {
+            return state.bookings.find(b => b.date === dateStr && b.status === 'blocked' && (b.categories || []).includes('FEIERTAG'));
+        }
+
+        function checkSlotAvailability(dateStr, startTimeStr, durationMin) {
+            if (getHolidayLockForDate(dateStr)) return { available: false, reason: 'Feiertag' };
+            if (durationMin <= 0) return { available: false, reason: 'Leistung wählen' };
+            const start = timeToMin(startTimeStr);
+            const end = start + durationMin;
+
+            if (end > CLOSE_MIN) return { available: false, reason: 'Über 18:00' };
+
+            const activeItems = state.bookings.filter(b => b.date === dateStr && b.status !== 'cancelled');
+            for (const b of activeItems) {
+                const bStart = timeToMin(b.time);
+                const bEnd = bStart + b.duration;
+                if (start < bEnd && end > bStart) {
+                    return { available: false, reason: b.status === 'blocked' ? 'Gesperrt' : 'Belegt' };
+                }
+            }
+            return { available: true, reason: '' };
+        }
+
+        function renderTimeSlots() {
+            const container = document.getElementById('timeslots-container');
+            const banner = document.getElementById('date-status-banner');
+            const { totalDuration } = getSelectedTotals();
+
+            if (isWeekend(state.selectedDate)) {
+                banner.className = 'w-full px-3.5 py-2.5 rounded-xl text-xs font-medium bg-red-50 text-red-700 border border-red-200';
+                banner.textContent = 'Geschlossen (Samstag & Sonntag)';
+                container.innerHTML = `
+                    <div class="col-span-full py-8 px-4 rounded-xl bg-salon-bg border border-salon-border text-center">
+                        <p class="font-medium text-salon-ink text-sm">Am Wochenende ist der Salon geschlossen.</p>
+                        <p class="text-xs text-salon-muted mt-1">Bitte wählen Sie einen Werktag zwischen Montag und Freitag.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const holiday = getHolidayLockForDate(state.selectedDate);
+            if (holiday) {
+                banner.className = 'w-full px-3.5 py-2.5 rounded-xl text-xs font-medium bg-amber-50 text-amber-900 border border-amber-200';
+                banner.textContent = `Feiertag – Gesperrt: ${(holiday.serviceNames || [])[0] || 'Feiertag'}`;
+                container.innerHTML = `
+                    <div class="col-span-full py-8 px-4 rounded-xl bg-amber-50/70 border border-amber-200 text-center">
+                        <p class="font-semibold text-amber-950 text-sm">An diesem Feiertag ist keine Buchung möglich.</p>
+                        <p class="text-xs text-amber-800 mt-1">${(holiday.serviceNames || []).join(', ')}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            banner.className = 'w-full px-3.5 py-2.5 rounded-xl text-xs font-medium bg-salon-gold-light text-salon-ink border border-salon-gold/30';
+            banner.textContent = 'Geöffnet: 08:00 – 18:00 Uhr';
+
+            if (totalDuration === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full py-6 px-4 rounded-xl bg-salon-bg border border-salon-border text-center text-xs text-salon-muted">
+                        Bitte wählen Sie zuerst mindestens eine Leistung aus, um freie Termine zu sehen.
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+            for (let m = OPEN_MIN; m < CLOSE_MIN; m += SLOT_STEP) {
+                const tStr = minToTime(m);
+                const check = checkSlotAvailability(state.selectedDate, tStr, totalDuration);
+                const isSelected = state.selectedTime === tStr;
+
+                if (!check.available) {
+                    html += `
+                        <button type="button" disabled
+                            class="py-2.5 px-2 rounded-xl border border-salon-border bg-stone-100 text-stone-400 text-xs cursor-not-allowed flex flex-col items-center">
+                            <span class="line-through font-medium">${tStr}</span>
+                            <span class="text-[10px] mt-0.5">${check.reason}</span>
+                        </button>
+                    `;
+                } else {
+                    html += `
+                        <button type="button" onclick="selectTime('${tStr}')"
+                            class="py-2.5 px-2 rounded-xl border text-xs transition-all flex flex-col items-center ${isSelected ? 'bg-salon-ink border-salon-ink text-white shadow-sm' : 'bg-white border-salon-border hover:border-salon-gold text-salon-ink'}">
+                            <span class="font-semibold">${tStr}</span>
+                            <span class="text-[10px] mt-0.5 ${isSelected ? 'text-salon-gold' : 'text-emerald-700'}">${isSelected ? 'Gewählt' : 'Frei'}</span>
+                        </button>
+                    `;
+                }
+            }
+            container.innerHTML = html;
+        }
+
+        function selectTime(tStr) {
+            state.selectedTime = tStr;
+            renderTimeSlots();
+            updateSummary();
+        }
+
+        function openWhatsAppBooking() {
+            const { selected, totalDuration, totalPrice, hasFrom } = getSelectedTotals();
+            const name = document.getElementById('cust-name').value.trim();
+            const svcText = selected.length ? selected.map(s => s.name).join(', ') : 'Noch nicht gewählt';
+            const lines = [
+                'Hallo HAIR LOUNGE Ottobrunn, ich möchte einen Termin anfragen:',
+                `Leistungen: ${svcText}`,
+                `Datum: ${formatDateDE(state.selectedDate)}`,
+                `Uhrzeit: ${state.selectedTime ? state.selectedTime + ' Uhr' : 'flexibel'}`,
+                `Dauer: ${totalDuration} Min. | Preis: ${formatEuro(totalPrice, hasFrom && totalPrice > 0)}`,
+                name ? `Name: ${name}` : ''
+            ].filter(Boolean);
+            const url = `https://wa.me/${WHATSAPP_SALON_PHONE}?text=${encodeURIComponent(lines.join('\n'))}`;
+            window.open(url, '_blank', 'noopener');
+        }
+
+        function submitCustomerBooking(e) {
+            e.preventDefault();
+            const { selected, totalDuration, totalPrice } = getSelectedTotals();
+            if (selected.length === 0) return showToast('Bitte wählen Sie mindestens eine Leistung aus.', 'error');
+            if (isWeekend(state.selectedDate)) return showToast('Am Wochenende ist der Salon geschlossen.', 'error');
+            if (getHolidayLockForDate(state.selectedDate)) return showToast('An diesem Feiertag ist der Salon geschlossen.', 'error');
+            if (!state.selectedTime) return showToast('Bitte wählen Sie eine freie Uhrzeit aus.', 'error');
+
+            const check = checkSlotAvailability(state.selectedDate, state.selectedTime, totalDuration);
+            if (!check.available) {
+                showToast('Dieser Zeitslot ist leider nicht mehr verfügbar.', 'error');
+                state.selectedTime = '';
+                renderTimeSlots();
+                updateSummary();
+                return;
+            }
+
+            const newBooking = {
+                id: 'bk-' + Date.now(),
+                code: generateBookingCode(),
+                categories: [...new Set(selected.map(s => s.category))],
+                serviceNames: selected.map(s => s.name),
+                duration: totalDuration,
+                price: totalPrice,
+                date: state.selectedDate,
+                time: state.selectedTime,
+                customerName: document.getElementById('cust-name').value.trim(),
+                phone: document.getElementById('cust-phone').value.trim(),
+                email: document.getElementById('cust-email').value.trim(),
+                note: document.getElementById('cust-note').value.trim(),
+                status: 'confirmed',
+                whatsappConfirmed: false,
+                createdAt: Date.now()
+            };
+
+            state.bookings.unshift(newBooking);
+            saveBookings();
+
+            lastBookingCode = newBooking.code;
+            document.getElementById('modal-code').textContent = newBooking.code;
+            document.getElementById('modal-services').textContent = newBooking.serviceNames.join(', ');
+            document.getElementById('modal-date').textContent = formatDateDE(newBooking.date);
+            document.getElementById('modal-time').textContent = `${newBooking.time} Uhr (${newBooking.duration} Min.)`;
+            document.getElementById('modal-price').textContent = formatEuro(newBooking.price);
+            document.getElementById('modal-name').textContent = newBooking.customerName;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+
+            document.getElementById('booking-form').reset();
+            state.selectedTime = '';
+            renderTimeSlots();
+            updateSummary();
+            showToast('Ihr Termin wurde erfolgreich gebucht!', 'success');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+        }
+
+        function copyBookingCode() {
+            const temp = document.createElement('textarea');
+            temp.value = lastBookingCode;
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+                showToast(`Buchungsnummer ${lastBookingCode} kopiert!`, 'success');
+            } catch (e) {
+                showToast('Kopieren fehlgeschlagen.', 'error');
+            }
+            temp.remove();
+        }
+
+        // ==========================================
+        // 6. FEIERTAGE (BUNDESLÄNDER, 10 JAHRE) & ADMIN
+        // ==========================================
+        function initHolidayControls() {
+            const stateSel = document.getElementById('holiday-state');
+            if (stateSel.options.length === 0) {
+                stateSel.innerHTML = BUNDESLAENDER.map(b => `<option value="${b.code}">${b.name}</option>`).join('');
+                stateSel.value = 'BY';
+            }
+
+            const yearSel = document.getElementById('holiday-year');
+            if (yearSel.options.length === 0) {
+                const startYear = new Date().getFullYear();
+                const endYear = startYear + HOLIDAY_HORIZON_YEARS;
+                const years = [];
+                for (let y = startYear; y <= endYear; y++) years.push(y);
+                yearSel.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
+                yearSel.value = String(startYear);
+                const hint = document.getElementById('holiday-range-hint');
+                if (hint) {
+                    hint.textContent = `Wählen Sie Bundesland und Jahr (${startYear}–${endYear}), um Feiertage mit einem Klick für Buchungen zu sperren.`;
+                }
+            }
+            renderHolidayChecklist();
+        }
+
+        function renderHolidayChecklist() {
+            const stateCode = document.getElementById('holiday-state').value || 'BY';
+            const year = Number(document.getElementById('holiday-year').value || new Date().getFullYear());
+            const holidays = getGermanHolidays(year, stateCode);
+            const container = document.getElementById('holiday-checklist');
+
+            container.innerHTML = holidays.map(h => {
+                const locked = !!getHolidayLockForDate(h.date);
+                return `
+                    <label class="flex items-center justify-between gap-3 p-3 rounded-xl border ${locked ? 'border-amber-300 bg-amber-50/70' : 'border-salon-border bg-salon-bg/40 hover:border-salon-gold'} cursor-pointer transition-colors">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <input type="checkbox" class="holiday-checkbox rounded accent-salon-ink"
+                                data-date="${h.date}" data-name="${h.name}" ${locked ? '' : 'checked'}>
+                            <div class="min-w-0">
+                                <p class="text-xs font-semibold text-salon-ink truncate">${h.name}</p>
+                                <p class="text-[11px] text-salon-muted">${formatDateDE(h.date)}</p>
+                            </div>
+                        </div>
+                        <span class="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full ${locked ? 'bg-amber-200 text-amber-950' : 'bg-white text-salon-muted border border-salon-border'}">
+                            ${locked ? 'Gesperrt' : 'Offen'}
+                        </span>
+                    </label>
+                `;
+            }).join('');
+        }
+
+        function toggleAllHolidays(checked) {
+            document.querySelectorAll('.holiday-checkbox').forEach(cb => {
+                cb.checked = checked;
+            });
+        }
+
+        function lockSelectedHolidays() {
+            const stateCode = document.getElementById('holiday-state').value || 'BY';
+            const checkboxes = Array.from(document.querySelectorAll('.holiday-checkbox:checked'));
+            if (checkboxes.length === 0) {
+                showToast('Bitte wählen Sie mindestens einen Feiertag aus.', 'error');
+                return;
+            }
+
+            let added = 0;
+            for (const cb of checkboxes) {
+                const date = cb.dataset.date;
+                const name = cb.dataset.name;
+                if (getHolidayLockForDate(date)) continue;
+
+                state.bookings.unshift({
+                    id: 'hol-' + date + '-' + stateCode,
+                    code: `FEIERTAG-${stateCode}`,
+                    categories: ['FEIERTAG'],
+                    serviceNames: [`${name} (${stateCode})`],
+                    duration: CLOSE_MIN - OPEN_MIN,
+                    price: 0,
+                    date,
+                    time: '08:00',
+                    customerName: 'Gesetzlicher Feiertag',
+                    phone: '-',
+                    email: '',
+                    note: `Automatisch gesperrt für ${stateCode}`,
+                    status: 'blocked',
+                    createdAt: Date.now()
+                });
+                added += 1;
+            }
+
+            saveBookings();
+            renderHolidayChecklist();
+            renderAdminStats();
+            renderAdminList();
+            showToast(added > 0 ? `${added} Feiertag(e) für ${stateCode} gesperrt.` : 'Ausgewählte Feiertage sind bereits gesperrt.', 'success');
+        }
+
+        function confirmAndSendWhatsApp(id) {
+            const idx = state.bookings.findIndex(b => b.id === id);
+            if (idx === -1) return;
+            const b = state.bookings[idx];
+
+            const phoneDigits = normalizeWhatsAppPhone(b.phone);
+            if (!phoneDigits) {
+                showToast('Keine gültige WhatsApp-Telefonnummer beim Termin hinterlegt.', 'error');
+                return;
+            }
+
+            b.status = 'confirmed';
+            b.whatsappConfirmed = true;
+            saveBookings();
+            renderAdminStats();
+            renderAdminList();
+
+            const servicesText = (b.serviceNames || []).join(', ');
+            const message = [
+                `Hallo ${b.customerName},`,
+                `Ihr Termin bei HAIR LOUNGE Ottobrunn wurde bestätigt:`,
+                `• Buchungsnr.: ${b.code}`,
+                `• Leistung(en): ${servicesText}`,
+                `• Datum: ${formatDateDE(b.date)}`,
+                `• Uhrzeit: ${b.time} Uhr (${b.duration} Min.)`,
+                `Adresse: Rosenheimer Landstraße 27, 85521 Ottobrunn`,
+                `Bei Änderungen melden Sie sich bitte rechtzeitig.`
+            ].join('\n');
+
+            const waUrl = `https://wa.me/${phoneDigits}?text=${encodeURIComponent(message)}`;
+            window.open(waUrl, '_blank', 'noopener');
+            showToast(`Bestätigung für ${b.customerName} an WhatsApp übergeben.`, 'success');
+        }
+
+        function renderAdminStats() {
+            const today = getNextWorkdayStr();
+            const confirmedAll = state.bookings.filter(b => b.status === 'confirmed');
+            const confirmedToday = confirmedAll.filter(b => b.date === today);
+            const blockedAll = state.bookings.filter(b => b.status === 'blocked');
+            const revenueToday = confirmedToday.reduce((sum, b) => sum + (Number(b.price) || 0), 0);
+
+            document.getElementById('stat-today').textContent = confirmedToday.length;
+            document.getElementById('stat-confirmed').textContent = confirmedAll.length;
+            document.getElementById('stat-blocked').textContent = blockedAll.length;
+            document.getElementById('stat-revenue').textContent = formatEuro(revenueToday);
+        }
+
+        function renderAdminList() {
+            const container = document.getElementById('admin-list-container');
+            const fDate = document.getElementById('filter-date').value;
+            const fCat = document.getElementById('filter-category').value;
+            const fStatus = document.getElementById('filter-status').value;
+
+            let items = state.bookings.filter(b => {
+                if (fDate && b.date !== fDate) return false;
+                if (fCat !== 'all' && !(b.categories || []).includes(fCat)) return false;
+                if (fStatus !== 'all' && b.status !== fStatus) return false;
+                return true;
+            });
+
+            items.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+
+            if (items.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl p-10 border border-salon-border text-center text-sm text-salon-muted">
+                        Keine Einträge für die gewählten Filter gefunden.
+                    </div>
+                `;
+                return;
+            }
+
+            const statusPill = b => {
+                if (b.status === 'cancelled') return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-stone-200 text-stone-600">Storniert (frei)</span>';
+                if ((b.categories || []).includes('FEIERTAG')) return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-100 text-amber-900">Feiertag</span>';
+                if (b.status === 'blocked') return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-100 text-amber-800">Blockiert</span>';
+                const waBadge = b.whatsappConfirmed
+                    ? ' <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">WA gesendet</span>'
+                    : '';
+                return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-100 text-emerald-800">Bestätigt</span>${waBadge}`;
+            };
+
+            container.innerHTML = items.map(b => {
+                const endTime = minToTime(timeToMin(b.time) + b.duration);
+                const isCancelled = b.status === 'cancelled';
+                const isBlocked = b.status === 'blocked';
+                const hasPhone = !!normalizeWhatsAppPhone(b.phone);
+
+                return `
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-salon-border card-elevated flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${isCancelled ? 'opacity-65' : ''}">
+                        <div class="space-y-1.5 min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="font-mono text-xs font-semibold text-salon-gold-dark">${b.code}</span>
+                                ${statusPill(b)}
+                                <span class="text-[11px] text-salon-muted">${(b.categories || []).join(', ')}</span>
+                            </div>
+                            <div class="font-semibold text-salon-ink text-sm sm:text-base flex flex-wrap items-center gap-2">
+                                <span>${(b.serviceNames || []).join(' + ')}</span>
+                                ${b.price > 0 ? `<span class="text-salon-gold-dark text-sm font-medium">${formatEuro(b.price)}</span>` : ''}
+                            </div>
+                            <div class="text-xs text-salon-muted flex flex-wrap items-center gap-x-4 gap-y-1">
+                                <span>📅 ${formatDateDE(b.date)}</span>
+                                <span class="font-medium text-salon-ink">🕒 ${b.time} – ${endTime} Uhr (${b.duration} Min.)</span>
+                                <span>👤 ${b.customerName}</span>
+                                ${b.phone && b.phone !== '-' ? `<span>📞 ${b.phone}</span>` : ''}
+                            </div>
+                            ${b.note ? `<p class="text-xs text-salon-muted bg-salon-bg px-2.5 py-1 rounded-lg inline-block">Notiz: ${b.note}</p>` : ''}
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-salon-border">
+                            ${!isBlocked ? `
+                                <button onclick="confirmAndSendWhatsApp('${b.id}')" ${hasPhone ? '' : 'disabled title="Keine gültige Telefonnummer"'}
+                                    class="px-3 py-1.5 rounded-xl ${hasPhone ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-stone-200 text-stone-400 cursor-not-allowed'} text-xs font-semibold transition-colors">
+                                    Bestätigung (WhatsApp)
+                                </button>
+                            ` : ''}
+                            ${!isCancelled ? `
+                                <button onclick="setBookingStatus('${b.id}', 'cancelled')" class="px-3 py-1.5 rounded-xl bg-salon-bg hover:bg-red-50 hover:text-red-700 border border-salon-border text-salon-ink text-xs font-medium transition-colors">
+                                    ${isBlocked ? 'Freigeben' : 'Stornieren'}
+                                </button>
+                            ` : ''}
+                            <button onclick="deleteBooking('${b.id}')" class="px-2.5 py-1.5 rounded-xl text-salon-muted hover:text-red-700 text-xs transition-colors">
+                                Löschen
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function setBookingStatus(id, newStatus) {
+            const idx = state.bookings.findIndex(b => b.id === id);
+            if (idx === -1) return;
+            state.bookings[idx].status = newStatus;
+            saveBookings();
+            renderHolidayChecklist();
+            renderAdminStats();
+            renderAdminList();
+            showToast(newStatus === 'cancelled' ? 'Eintrag freigegeben!' : 'Termin bestätigt.', 'success');
+        }
+
+        function deleteBooking(id) {
+            state.bookings = state.bookings.filter(b => b.id !== id);
+            saveBookings();
+            renderHolidayChecklist();
+            renderAdminStats();
+            renderAdminList();
+            showToast('Eintrag wurde gelöscht.');
+        }
+
+        function resetAdminFilters() {
+            document.getElementById('filter-date').value = '';
+            document.getElementById('filter-category').value = 'all';
+            document.getElementById('filter-status').value = 'all';
+            renderAdminList();
+        }
+
+        function openAdminModal(mode) {
+            document.getElementById('admin-mode').value = mode;
+            document.getElementById('admin-date').value = getNextWorkdayStr();
+            document.getElementById('admin-name').value = '';
+            document.getElementById('admin-phone').value = '';
+
+            const timeSel = document.getElementById('admin-time');
+            let tHtml = '';
+            for (let m = OPEN_MIN; m < CLOSE_MIN; m += SLOT_STEP) {
+                const t = minToTime(m);
+                tHtml += `<option value="${t}">${t} Uhr</option>`;
+            }
+            timeSel.innerHTML = tHtml;
+
+            if (mode === 'block') {
+                document.getElementById('admin-modal-title').textContent = 'Zeit blockieren / Pause';
+                document.getElementById('admin-service-wrap').classList.add('hidden');
+                document.getElementById('admin-duration-wrap').classList.remove('hidden');
+                document.getElementById('admin-phone-wrap').classList.add('hidden');
+                document.getElementById('admin-name-label').textContent = 'Grund der Sperrung';
+                document.getElementById('admin-name').placeholder = 'z. B. Mittagspause, Urlaub, Schulung';
+            } else {
+                document.getElementById('admin-modal-title').textContent = 'Telefonischen Termin eintragen';
+                document.getElementById('admin-service-wrap').classList.remove('hidden');
+                document.getElementById('admin-duration-wrap').classList.add('hidden');
+                document.getElementById('admin-phone-wrap').classList.remove('hidden');
+                document.getElementById('admin-name-label').textContent = 'Kundenname';
+                document.getElementById('admin-name').placeholder = 'z. B. Thomas Berg';
+
+                document.getElementById('admin-service').innerHTML = SERVICES.map(s =>
+                    `<option value="${s.id}">[${s.category}] ${s.name} (${s.duration} Min. / ${formatEuro(s.price, s.isFrom)})</option>`
+                ).join('');
+            }
+            document.getElementById('admin-modal').classList.remove('hidden');
+        }
+
+        function closeAdminModal() {
+            document.getElementById('admin-modal').classList.add('hidden');
+        }
+
+        function submitAdminForm(e) {
+            e.preventDefault();
+            const mode = document.getElementById('admin-mode').value;
+            const date = document.getElementById('admin-date').value;
+            const time = document.getElementById('admin-time').value;
+            const name = document.getElementById('admin-name').value.trim();
+
+            if (mode === 'block') {
+                const duration = Number(document.getElementById('admin-duration').value);
+                state.bookings.unshift({
+                    id: 'blk-' + Date.now(),
+                    code: 'SPERRE-' + Math.floor(10 + Math.random() * 89),
+                    categories: ['BLOCK'],
+                    serviceNames: [name || 'Gesperrte Zeit'],
+                    duration,
+                    price: 0,
+                    date,
+                    time: duration >= 600 ? '08:00' : time,
+                    customerName: 'Salon-Sperrung',
+                    phone: '-',
+                    email: '',
+                    note: 'Manuell durch Salon blockiert',
+                    status: 'blocked',
+                    createdAt: Date.now()
+                });
+                showToast('Zeitraum wurde erfolgreich gesperrt.', 'success');
+            } else {
+                const svc = SERVICES.find(s => s.id === document.getElementById('admin-service').value);
+                state.bookings.unshift({
+                    id: 'bk-' + Date.now(),
+                    code: generateBookingCode(),
+                    categories: [svc.category],
+                    serviceNames: [svc.name],
+                    duration: svc.duration,
+                    price: svc.price,
+                    date,
+                    time,
+                    customerName: name,
+                    phone: document.getElementById('admin-phone').value.trim() || '-',
+                    email: '',
+                    note: 'Telefonische Buchung (Salon)',
+                    status: 'confirmed',
+                    whatsappConfirmed: false,
+                    createdAt: Date.now()
+                });
+                showToast('Telefonischer Termin wurde eingetragen.', 'success');
+            }
+
+            saveBookings();
+            closeAdminModal();
+            renderAdminStats();
+            renderAdminList();
+        }
+
+        // ==========================================
+        // 7. INITIALISIERUNG
+        // ==========================================
+        window.onload = function() {
+            loadBookings();
+            const workday = getNextWorkdayStr();
+            const dateInput = document.getElementById('booking-date');
+            dateInput.min = toDateStr(new Date());
+            dateInput.value = workday;
+            state.selectedDate = workday;
+
+            renderCategoryTabs();
+            renderServices();
+            updateSummary();
+            renderTimeSlots();
+        };
+    </script>
+</body>
+</html>
